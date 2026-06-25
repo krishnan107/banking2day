@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banking2Day — live content example</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'DM Sans',sans-serif;color:#17223B;background:#F4F7FA;margin:0;padding:40px 20px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1,h2{font-family:'Manrope',sans-serif;color:#0B3B60}
+  .panel{background:#fff;border:1px solid #DCE5EC;border-radius:16px;padding:10px 18px;margin-top:18px}
+  .rowline{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid #DCE5EC}
+  .rowline:first-child{border-top:none}
+  .badge{width:42px;height:42px;border-radius:10px;background:#F4F7FA;border:1px solid #DCE5EC;display:flex;align-items:center;justify-content:center;font-family:'Manrope';font-weight:800;font-size:12px;color:#0B3B60}
+  .rate{margin-left:auto;font-family:'Manrope';font-weight:800;color:#0A6450}
+  .muted{color:#5E6E7C;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Live content demo</h1>
+  <p class="muted">This page reads the SAME data your admin edits — straight from Supabase. Edit a product or promotion in admin.html, refresh here, and it changes. This is the pattern to drop into the real Banking2Day pages.</p>
+
+  <h2 style="margin-top:30px">Personal loan rates</h2>
+  <div class="panel" id="rates"><div class="muted" style="padding:16px">Loading…</div></div>
+
+  <h2 style="margin-top:30px">Active promotions</h2>
+  <div class="panel" id="promos"><div class="muted" style="padding:16px">Loading…</div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="b2d-cms.js"></script>
+<script>
+(async ()=>{
+  // ----- rates: only Live products in this category -----
+  const products = (await B2D.getProducts('personal_loan')).filter(p => p.status === 'Live');
+  document.getElementById('rates').innerHTML = products.map(p=>`
+    <div class="rowline">
+      <span class="badge">${p.initials}</span>
+      <div><b>${p.provider}</b><div class="muted">${p.highlight||''}</div></div>
+      <span class="rate">${p.rate_label||''}</span>
+    </div>`).join("") || '<div class="muted" style="padding:16px">No live products.</div>';
+
+  // ----- promotions: only enabled -----
+  const promos = await B2D.getPromotions(true);
+  document.getElementById('promos').innerHTML = promos.map(p=>`
+    <div class="rowline">
+      <div><b>${p.title}</b><div class="muted">${p.copy||''}</div></div>
+    </div>`).join("") || '<div class="muted" style="padding:16px">No active promotions.</div>';
+
+  // ----- example: seed a calculator from its saved defaults -----
+  // const d = await B2D.getCalcDefault('personal_loan_emi');
+  // startAmount = d.default_amount; rate = d.default_rate; months = d.default_months;
+})();
+</script>
+</body>
+</html>

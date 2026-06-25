@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banking2Day — CMS Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0B3B60;--navy-d:#082B47;--teal:#0E7C66;--teal-d:#0A6450;--amber-l:#FFF6E0;--ink:#17223B;--muted:#5E6E7C;--line:#DCE5EC;--surface:#EEF2F6;--mint:#E7F5F3}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--surface)}
+  h1,h2,h3,.mn{font-family:'Manrope',sans-serif}
+  button{font-family:'DM Sans',sans-serif;cursor:pointer}
+  input,select,textarea{font-family:'DM Sans',sans-serif;font-size:14px}
+  .hidden{display:none!important}
+  /* login */
+  #login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(150deg,#0B3B60,#082B47);padding:40px 20px}
+  .card{background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.28);padding:34px;width:100%;max-width:410px}
+  .lbl{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13px;margin-top:14px}
+  .in{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;outline:none}
+  .in:focus{border-color:var(--teal)}
+  .btn{background:var(--teal);color:#fff;border:none;font-family:'Manrope';font-weight:700;font-size:15px;padding:13px 18px;border-radius:10px}
+  .btn:hover{background:var(--teal-d)}
+  .btn-sm{font-size:13px;padding:8px 14px;border-radius:9px}
+  .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--teal);color:var(--teal-d)}
+  .err{background:#FDECEC;color:#C0392B;font-size:13px;font-weight:600;padding:10px 13px;border-radius:9px;margin-top:14px}
+  /* shell */
+  #shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+  aside{background:var(--navy-d);color:#9FBDD2;display:flex;flex-direction:column;padding:20px 14px}
+  .logo{background:#fff;border-radius:9px;padding:8px 12px;align-self:flex-start;font-family:'Manrope';font-weight:800;color:var(--navy);font-size:18px}
+  nav{display:flex;flex-direction:column;gap:4px;margin-top:24px}
+  .nav{display:flex;align-items:center;gap:11px;border:none;background:none;color:#9FBDD2;font-weight:600;font-size:14.5px;padding:11px 13px;border-radius:9px;text-align:left}
+  .nav:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav.active{background:var(--teal);color:#fff}
+  main{padding:26px;overflow:auto}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  .eyebrow{color:var(--teal-d);font-weight:700;font-size:12px;letter-spacing:1.2px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{background:var(--surface);color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:11px 14px;font-weight:700}
+  td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:middle}
+  .pill{font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px}
+  .toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;font-weight:600;font-size:14px;padding:12px 18px;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(10px);transition:.2s}
+  .toast.show{opacity:1;transform:none}
+  .modal-bg{position:fixed;inset:0;background:rgba(11,30,50,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal{background:#fff;border-radius:16px;padding:26px;width:100%;max-width:540px;max-height:90vh;overflow:auto}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .muted{color:var(--muted)}
+  .banner{background:var(--amber-l);color:#8A6212;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:9px;margin-bottom:14px}
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="login">
+  <div class="logo">Banking2Day</div>
+  <div class="card">
+    <div class="eyebrow">RESTRICTED AREA</div>
+    <h1 style="font-size:25px;color:var(--navy);margin-top:6px">Admin sign in</h1>
+    <p class="muted" style="font-size:14px;margin-top:8px;line-height:1.5">Sign in with the admin account you created in Supabase → Authentication → Users.</p>
+    <label class="lbl">Email<input id="email" class="in" type="email" autocomplete="username"></label>
+    <label class="lbl">Password<input id="password" class="in" type="password" autocomplete="current-password"></label>
+    <div id="loginErr" class="err hidden"></div>
+    <button class="btn" style="width:100%;margin-top:18px" onclick="doLogin()">Sign in securely</button>
+  </div>
+</div>
+
+<!-- ===================== SHELL ===================== -->
+<div id="shell" class="hidden">
+  <aside>
+    <div class="logo">Banking2Day</div>
+    <nav>
+      <button class="nav active" data-sec="products"  onclick="go('products')">Products</button>
+      <button class="nav" data-sec="articles"   onclick="go('articles')">Articles</button>
+      <button class="nav" data-sec="promotions" onclick="go('promotions')">Promotions</button>
+      <button class="nav" data-sec="leads"      onclick="go('leads')">Leads</button>
+      <button class="nav" data-sec="creditchecks" onclick="go('creditchecks')">Credit score sign-ups</button>
+      <button class="nav" data-sec="subscribers" onclick="go('subscribers')">Subscribers</button>
+      <button class="nav" data-sec="calculators" onclick="go('calculators')">Calculator defaults</button>
+      <button class="nav" data-sec="settings"   onclick="go('settings')">Site settings</button>
+    </nav>
+    <div style="margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding-top:14px">
+      <div id="who" class="muted" style="font-size:12.5px;padding:0 13px 10px"></div>
+      <button class="nav" onclick="doLogout()">Log out</button>
+    </div>
+  </aside>
+  <main>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="modalHost"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="b2d-cms.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let SEC = "products";
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1900); }
+function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
+
+/* ---------- AUTH ---------- */
+async function doLogin(){
+  $("loginErr").classList.add("hidden");
+  try{
+    await B2D.login($("email").value.trim(), $("password").value);
+    enterApp();
+  }catch(e){ $("loginErr").textContent = e.message || "Sign in failed."; $("loginErr").classList.remove("hidden"); }
+}
+async function doLogout(){ await B2D.logout(); location.reload(); }
+async function enterApp(){
+  const u = await B2D.currentUser();
+  if(!u) return;
+  $("login").classList.add("hidden");
+  $("shell").classList.remove("hidden");
+  $("who").textContent = u.email;
+  go(SEC);
+}
+
+/* ---------- NAV ---------- */
+function go(sec){
+  SEC = sec;
+  document.querySelectorAll(".nav[data-sec]").forEach(b=>b.classList.toggle("active", b.dataset.sec===sec));
+  ({products:renderProducts, articles:renderArticles, promotions:renderPromotions,
+    leads:renderLeads, creditchecks:renderCreditChecks, subscribers:renderSubscribers, calculators:renderCalculators, settings:renderSettings}[sec])();
+}
+function header(eyebrow,title,actionHtml=""){
+  return `<div class="top"><div><div class="eyebrow">${eyebrow}</div><h1 style="font-size:26px;color:var(--navy);margin-top:5px">${title}</h1></div><div>${actionHtml}</div></div>`;
+}
+
+/* ---------- PRODUCTS ---------- */
+async function renderProducts(){
+  const rows = await B2D.getProducts();
+  $("view").innerHTML = header("CATALOGUE","Products",
+    `<button class="btn btn-sm" onclick="editProduct()">+ Add product</button>`) +
+    `<div class="panel"><table><thead><tr><th>Product</th><th>Value</th><th>Status</th><th>Review</th><th></th></tr></thead><tbody>`+
+    rows.map(p=>`<tr>
+      <td><b>${esc(p.provider)}</b><br><span class="muted" style="font-size:12.5px">${esc(p.initials)} · ${esc(p.highlight||"")}</span></td>
+      <td>${esc(p.rate_label||"")}</td>
+      <td><button class="pill" style="border:none;background:${p.status==='Live'?'#E7F5F3':'#EEF2F6'};color:${p.status==='Live'?'#0A6450':'#5E6E7C'}" onclick="toggleProduct(${p.id},'${p.status}')">${esc(p.status)}</button></td>
+      <td class="muted" style="font-size:13px">${esc(p.review_state)}</td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn-sm btn-ghost" onclick='editProduct(${JSON.stringify(p)})'>Edit</button> <button class="btn-sm btn-ghost" onclick="delProduct(${p.id})">Delete</button></td>
+    </tr>`).join("") +
+    `</tbody></table></div>`;
+}
+async function toggleProduct(id,status){ await B2D.setProductStatus(id, status==='Live'?'Paused':'Live'); toast("Status updated"); renderProducts(); }
+async function delProduct(id){ if(!confirm("Delete this product?"))return; await B2D.deleteProduct(id); toast("Deleted"); renderProducts(); }
+function editProduct(p={}){
+  modal(`${p.id?'Edit':'Add'} product`, `
+    <label class="lbl">Provider (neutral name)<input class="in" id="f_provider" value="${esc(p.provider||'')}"></label>
+    <div class="row2"><label class="lbl">Badge initials<input class="in" id="f_initials" value="${esc(p.initials||'')}"></label>
+      <label class="lbl">Category<select class="in" id="f_category">${["personal_loan","credit_card","home_loan","business_loan","fixed_deposit"].map(c=>`<option ${p.category===c?'selected':''}>${c}</option>`).join("")}</select></label></div>
+    <label class="lbl">Highlight<input class="in" id="f_highlight" value="${esc(p.highlight||'')}"></label>
+    <div class="row2"><label class="lbl">Rate label<input class="in" id="f_rate_label" value="${esc(p.rate_label||'')}"></label>
+      <label class="lbl">Status<select class="in" id="f_status"><option ${p.status==='Live'?'selected':''}>Live</option><option ${p.status==='Paused'?'selected':''}>Paused</option></select></label></div>`,
+    async ()=>{
+      await B2D.saveProduct({ id:p.id, provider:$("f_provider").value, initials:$("f_initials").value, category:$("f_category").value,
+        highlight:$("f_highlight").value, rate_label:$("f_rate_label").value, status:$("f_status").value });
+      toast("Saved"); closeModal(); renderProducts();
+    });
+}
+
+/* ---------- ARTICLES ---------- */
+async function renderArticles(){
+  const rows = await B2D.getArticles();
+  $("view").innerHTML = header("EDITORIAL","Articles",
+    `<button class="btn btn-sm" onclick="editArticle()">+ New article</button>`) +
+    `<div class="panel"><table><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Views</th><th></th></tr></thead><tbody>`+
+    rows.map(a=>`<tr>
+      <td><b>${esc(a.title)}</b><br><span class="muted" style="font-size:12.5px">${esc(a.author)}</span></td>
+      <td>${esc(a.category)}</td>
+      <td><span class="pill" style="background:${a.status==='Published'?'#E7F5F3':a.status==='Review'?'#FFF6E0':'#EEF2F6'};color:${a.status==='Published'?'#0A6450':a.status==='Review'?'#B47B12':'#5E6E7C'}">${esc(a.status)}</span></td>
+      <td class="muted">${esc(a.views)}</td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn-sm btn-ghost" onclick='editArticle(${JSON.stringify(a)})'>Edit</button> <button class="btn-sm btn-ghost" onclick="delArticle(${a.id})">Delete</button></td>
+    </tr>`).join("") + `</tbody></table></div>`;
+}
+async function delArticle(id){ if(!confirm("Delete this article?"))return; await B2D.deleteArticle(id); toast("Deleted"); renderArticles(); }
+function editArticle(a={}){
+  modal(`${a.id?'Edit':'New'} article`, `
+    <label class="lbl">Title<input class="in" id="f_title" value="${esc(a.title||'')}"></label>
+    <div class="row2"><label class="lbl">Category<input class="in" id="f_cat" value="${esc(a.category||'Money Guide')}"></label>
+      <label class="lbl">Author<input class="in" id="f_author" value="${esc(a.author||'Research Desk')}"></label></div>
+    <label class="lbl">Excerpt<textarea class="in" id="f_excerpt" rows="2">${esc(a.excerpt||'')}</textarea></label>
+    <label class="lbl">Body<textarea class="in" id="f_body" rows="5">${esc(a.body||'')}</textarea></label>
+    <label class="lbl">Status<select class="in" id="f_status">${["Draft","Review","Published"].map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join("")}</select></label>`,
+    async ()=>{
+      await B2D.saveArticle({ id:a.id, title:$("f_title").value, category:$("f_cat").value, author:$("f_author").value,
+        excerpt:$("f_excerpt").value, body:$("f_body").value, status:$("f_status").value });
+      toast("Saved"); closeModal(); renderArticles();
+    });
+}
+
+/* ---------- PROMOTIONS ---------- */
+async function renderPromotions(){
+  const rows = await B2D.getPromotions();
+  $("view").innerHTML = header("CAMPAIGN CONTENT","Promotions",
+    `<button class="btn btn-sm" onclick="editPromo()">+ Add promotion</button>`) +
+    `<div class="panel"><table><thead><tr><th>Title</th><th>Category</th><th>Visible</th><th></th></tr></thead><tbody>`+
+    rows.map(p=>`<tr>
+      <td><b>${esc(p.title)}</b><br><span class="muted" style="font-size:12.5px">${esc(p.copy||'')}</span></td>
+      <td>${esc(p.category||'')}</td>
+      <td><button class="pill" style="border:none;background:${p.enabled?'#E7F5F3':'#EEF2F6'};color:${p.enabled?'#0A6450':'#5E6E7C'}" onclick="togglePromo(${p.id},${p.enabled})">${p.enabled?'Visible':'Hidden'}</button></td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn-sm btn-ghost" onclick='editPromo(${JSON.stringify(p)})'>Edit</button> <button class="btn-sm btn-ghost" onclick="delPromo(${p.id})">Delete</button></td>
+    </tr>`).join("") + `</tbody></table></div>`;
+}
+async function togglePromo(id,en){ await B2D.savePromotion({id, enabled:!en}); toast("Updated"); renderPromotions(); }
+async function delPromo(id){ if(!confirm("Delete this promotion?"))return; await B2D.deletePromotion(id); toast("Deleted"); renderPromotions(); }
+function editPromo(p={}){
+  modal(`${p.id?'Edit':'Add'} promotion`, `
+    <label class="lbl">Title<input class="in" id="f_title" value="${esc(p.title||'')}"></label>
+    <div class="row2"><label class="lbl">Category<input class="in" id="f_cat" value="${esc(p.category||'')}"></label>
+      <label class="lbl">Badge<input class="in" id="f_badge" value="${esc(p.badge||'')}"></label></div>
+    <label class="lbl">Copy<textarea class="in" id="f_copy" rows="2">${esc(p.copy||'')}</textarea></label>
+    <div class="row2"><label class="lbl">Button label<input class="in" id="f_btn" value="${esc(p.button_label||'Learn more')}"></label>
+      <label class="lbl">Image URL<input class="in" id="f_img" value="${esc(p.image_url||'')}"></label></div>`,
+    async ()=>{
+      await B2D.savePromotion({ id:p.id, title:$("f_title").value, category:$("f_cat").value, badge:$("f_badge").value,
+        copy:$("f_copy").value, button_label:$("f_btn").value, image_url:$("f_img").value });
+      toast("Saved"); closeModal(); renderPromotions();
+    });
+}
+
+/* ---------- LEADS ---------- */
+async function renderLeads(){
+  const rows = await B2D.getLeads();
+  $("view").innerHTML = header("CONSUMER REQUESTS","Leads") +
+    `<div class="panel"><table><thead><tr><th>Ref</th><th>Name</th><th>Product</th><th>Amount</th><th>City</th><th>Status</th></tr></thead><tbody>`+
+    (rows.length?rows.map(l=>`<tr>
+      <td class="mn"><b style="color:var(--navy)">${esc(l.ref||l.id)}</b></td>
+      <td><b>${esc(l.name)}</b><br><span class="muted" style="font-size:12px">${esc(l.email||'')}</span></td>
+      <td class="muted">${esc(l.product||'')}</td><td>${esc(l.amount||'')}</td><td class="muted">${esc(l.city||'')}</td>
+      <td><select class="in" style="padding:6px 10px" onchange="setLead(${l.id},this.value)">${["New","Contacted","Qualified","Closed"].map(s=>`<option ${l.status===s?'selected':''}>${s}</option>`).join("")}</select></td>
+    </tr>`).join("") : `<tr><td colspan="6" class="muted" style="padding:24px;text-align:center">No leads yet. Submissions from the public apply form appear here.</td></tr>`) +
+    `</tbody></table></div>`;
+}
+async function setLead(id,status){ await B2D.setLeadStatus(id,status); toast("Lead updated"); }
+
+/* ---------- CREDIT SCORE SIGN-UPS ---------- */
+async function renderCreditChecks(){
+  const rows = await B2D.getCreditChecks();
+  $("view").innerHTML = header("FREE CREDIT SCORE","Credit score sign-ups",
+    `<span class="pill" style="background:#E7F5F3;color:#0A6450">${rows.length} total</span>`) +
+    `<div class="panel"><table><thead><tr><th>Name</th><th>Mobile</th><th>Email</th><th>Status</th><th>Requested on</th></tr></thead><tbody>`+
+    (rows.length?rows.map(c=>`<tr>
+      <td><b>${esc(c.name)}</b></td>
+      <td class="muted">${esc(c.phone||'')}</td>
+      <td class="muted">${esc(c.email||'')}</td>
+      <td><select class="in" style="padding:6px 10px" onchange="setCreditCheck(${c.id},this.value)">${["New","Contacted","Converted","Closed"].map(v=>`<option ${c.status===v?'selected':''}>${v}</option>`).join("")}</select></td>
+      <td class="muted" style="font-size:13px">${new Date(c.created_at).toLocaleDateString()}</td>
+    </tr>`).join("") : `<tr><td colspan="5" class="muted" style="padding:24px;text-align:center">No sign-ups yet. Free credit-score requests from the site appear here.</td></tr>`) +
+    `</tbody></table></div>`;
+}
+async function setCreditCheck(id,status){ await B2D.setCreditCheckStatus(id,status); toast("Updated"); }
+
+/* ---------- SUBSCRIBERS ---------- */
+async function renderSubscribers(){
+  const rows = await B2D.getSubscribers();
+  $("view").innerHTML = header("NEWSLETTER","Subscribers",
+    `<span class="pill" style="background:#E7F5F3;color:#0A6450">${rows.length} total</span>`) +
+    `<div class="panel"><table><thead><tr><th>Email</th><th>Source</th><th>Status</th><th>Subscribed on</th></tr></thead><tbody>`+
+    (rows.length?rows.map(s=>`<tr>
+      <td><b>${esc(s.email)}</b></td>
+      <td class="muted">${esc(s.source||'footer')}</td>
+      <td><select class="in" style="padding:6px 10px" onchange="setSub(${s.id},this.value)">${["Subscribed","Unsubscribed"].map(v=>`<option ${s.status===v?'selected':''}>${v}</option>`).join("")}</select></td>
+      <td class="muted" style="font-size:13px">${new Date(s.created_at).toLocaleDateString()}</td>
+    </tr>`).join("") : `<tr><td colspan="4" class="muted" style="padding:24px;text-align:center">No subscribers yet. Newsletter sign-ups from the site footer appear here.</td></tr>`) +
+    `</tbody></table></div>`;
+}
+async function setSub(id,status){ await B2D.setSubscriberStatus(id,status); toast("Subscriber updated"); }
+
+/* ---------- CALCULATOR DEFAULTS ---------- */
+async function renderCalculators(){
+  const rows = await B2D.getCalcDefaults();
+  $("view").innerHTML = header("CONFIGURATION","Calculator defaults") +
+    `<div class="banner">These seed each calculator's starting amount, rate, tenure and (for eligibility) FOIR. Public calculator pages read these on load.</div>`+
+    `<div class="panel"><table><thead><tr><th>Calculator</th><th>Default amt</th><th>Rate %</th><th>Months</th><th>FOIR</th><th></th></tr></thead><tbody>`+
+    rows.map(c=>`<tr>
+      <td><b>${esc(c.label)}</b><br><span class="muted" style="font-size:12px">${esc(c.key)}</span></td>
+      <td>${c.default_amount??'—'}</td><td>${c.default_rate??'—'}</td><td>${c.default_months??'—'}</td><td>${c.foir??'—'}</td>
+      <td style="text-align:right"><button class="btn-sm btn-ghost" onclick='editCalc(${JSON.stringify(c)})'>Edit</button></td>
+    </tr>`).join("") + `</tbody></table></div>`;
+}
+function editCalc(c){
+  modal(`Edit · ${esc(c.label)}`, `
+    <div class="row2"><label class="lbl">Default amount<input class="in" id="f_amt" type="number" value="${c.default_amount??''}"></label>
+      <label class="lbl">Default rate %<input class="in" id="f_rate" type="number" step="0.1" value="${c.default_rate??''}"></label></div>
+    <div class="row2"><label class="lbl">Min amount<input class="in" id="f_min" type="number" value="${c.min_amount??''}"></label>
+      <label class="lbl">Max amount<input class="in" id="f_max" type="number" value="${c.max_amount??''}"></label></div>
+    <div class="row2"><label class="lbl">Default months<input class="in" id="f_months" type="number" value="${c.default_months??''}"></label>
+      <label class="lbl">FOIR (0–1, eligibility)<input class="in" id="f_foir" type="number" step="0.05" value="${c.foir??''}"></label></div>`,
+    async ()=>{
+      const num=(v)=>v===''?null:Number(v);
+      await B2D.saveCalcDefault({ key:c.key, label:c.label, default_amount:num($("f_amt").value), default_rate:num($("f_rate").value),
+        min_amount:num($("f_min").value), max_amount:num($("f_max").value), default_months:num($("f_months").value), foir:num($("f_foir").value) });
+      toast("Saved"); closeModal(); renderCalculators();
+    });
+}
+
+/* ---------- SITE SETTINGS ---------- */
+async function renderSettings(){
+  const rows = await B2D.getSettings();
+  $("view").innerHTML = header("CONFIGURATION","Site settings") +
+    `<div class="panel" style="padding:6px 20px;max-width:760px">`+
+    rows.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 0;border-top:1px solid var(--line)">
+      <div><div class="mn" style="font-weight:700;font-size:15px">${esc(s.label)}</div><div class="muted" style="font-size:13px;margin-top:2px">${esc(s.description||'')}</div></div>
+      <button class="pill" style="border:none;background:${s.enabled?'#0E7C66':'#C4D2DE'};color:#fff;padding:7px 14px" onclick="toggleSetting('${s.key}',${s.enabled})">${s.enabled?'On':'Off'}</button>
+    </div>`).join("") + `</div>`;
+}
+async function toggleSetting(key,en){ await B2D.setSetting(key,!en); toast("Setting updated"); renderSettings(); }
+
+/* ---------- MODAL ---------- */
+function modal(title, bodyHtml, onSave){
+  $("modalHost").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <h2 style="font-size:20px;color:var(--navy)">${title}</h2>
+    <div style="margin-top:6px">${bodyHtml}</div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-sm" id="modalSave">Save</button>
+    </div></div></div>`;
+  $("modalSave").onclick = onSave;
+}
+function closeModal(){ $("modalHost").innerHTML=""; }
+
+/* ---------- BOOT ---------- */
+(async ()=>{ const u = await B2D.currentUser(); if(u) enterApp(); })();
+B2D.onAuth(u=>{ if(!u){ $("shell").classList.add("hidden"); $("login").classList.remove("hidden"); } });
+</script>
+</body>
+</html>

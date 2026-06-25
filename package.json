@@ -1,0 +1,26 @@
+{
+  "name": "banking2day-website",
+  "version": "1.0.0",
+  "description": "Banking2Day - Financial Calculator & Loan Platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "banking",
+    "loans",
+    "calculators",
+    "finance"
+  ],
+  "author": "Banking2Day",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": "18.x",
+    "npm": "9.x"
+  }
+}
